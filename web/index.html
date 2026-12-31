@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>砚思 · 多智能体研报协作工作台</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- 极细宣纸稿纸纹理基底 -->
+  <div class="paper-grain" aria-hidden="true"></div>
+
+  <!-- 极简顶部导航栏 -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="seal" aria-hidden="true">砚</span>
+      <div class="brand-text">
+        <span class="brand-name">砚思</span>
+        <span class="brand-sub">多智能体研报协作室</span>
+      </div>
+    </div>
+
+    <nav class="nav-tabs" role="tablist" aria-label="主视图">
+      <button class="nav-tab is-active" data-view="workspace" role="tab" aria-selected="true">协作手稿</button>
+      <button class="nav-tab" data-view="experiments" role="tab" aria-selected="false">实验对比</button>
+    </nav>
+
+    <div class="topbar-actions">
+      <button id="modeBadge" class="status-pill" type="button" title="点击配置模型与运行模式">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="modeBadgeLabel">离线仿真</span>
+      </button>
+      <button id="openDocsBtn" class="ghost-btn" type="button">导入资料</button>
+      <button id="openSettingsBtn" class="ghost-btn" type="button">设置</button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <!-- 视图一：协作手稿工作台 -->
+    <section id="view-workspace" class="view is-active" aria-label="多智能体协作手稿">
+      <!-- 非对称编辑部首屏 -->
+      <div class="hero-grid">
+        <div class="hero-left">
+          <h1 class="hero-title">让规划、检索、撰稿与审校，<br />在一张桌面协同成稿。</h1>
+          <p class="hero-lead">
+            每条关键结论均绑定可核查的证据锚点；审校节点发现覆盖缺口或引用越界时，自动沿状态图回流修订。
+          </p>
+
+          <form id="runForm" class="composer" autocomplete="off">
+            <label for="queryInput" class="sr-only">输入研究课题</label>
+            <textarea
+              id="queryInput"
+              rows="3"
+              placeholder="输入你想系统调研的问题，或从下方选取一个示例课题……"
+            ></textarea>
+            <div class="composer-bar">
+              <div class="pipeline-picker" role="group" aria-label="协作模式">
+                <button type="button" class="chip-mode is-active" data-mode="full">完整闭环</button>
+                <button type="button" class="chip-mode" data-mode="no_reviewer">无审校</button>
+                <button type="button" class="chip-mode" data-mode="no_planner">无规划</button>
+                <button type="button" class="chip-mode" data-mode="single">单智能体</button>
+              </div>
+              <button id="runBtn" class="primary-btn" type="submit">开始协作</button>
+            </div>
+          </form>
+
+          <div class="topic-row" id="topicRow" aria-label="预设研究课题"></div>
+        </div>
+
+        <!-- 核心视觉锚点：四智能体闭环拓扑画布 -->
+        <div class="hero-right">
+          <div class="topology-card">
+            <div class="topology-head">
+              <span class="topology-title">协作状态图</span>
+              <span id="runStateLabel" class="topology-status">待命</span>
+            </div>
+
+            <svg id="topologySvg" class="topology-svg" viewBox="0 0 560 320" role="img" aria-label="四智能体闭环协作状态图">
+              <defs>
+                <marker id="arrowInk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M0,1.5 L8.5,5 L0,8.5 z" fill="rgba(28,27,25,0.38)" />
+                </marker>
+                <marker id="arrowAccent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M0,1.5 L8.5,5 L0,8.5 z" fill="#B4432C" />
+                </marker>
+                <filter id="nodeGlow" x="-40%" y="-40%" width="180%" height="180%">
+                  <feGaussianBlur stdDeviation="5" result="blur" />
+                  <feMerge>
+                    <feMergeNode in="blur" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+              </defs>
+
+              <!-- 微细底纹网格 -->
+              <g class="topo-grid" stroke="rgba(24,24,27,0.045)" stroke-width="1">
+                <line x1="20" y1="80" x2="540" y2="80" />
+                <line x1="20" y1="160" x2="540" y2="160" />
+                <line x1="20" y1="240" x2="540" y2="240" />
+                <line x1="140" y1="20" x2="140" y2="300" />
+                <line x1="280" y1="20" x2="280" y2="300" />
+                <line x1="420" y1="20" x2="420" y2="300" />
+              </g>
+
+              <!-- 主前向边 -->
+              <path id="edge-planner-researcher" class="edge-line" d="M 140 120 C 175 120, 175 120, 210 120" marker-end="url(#arrowInk)" />
+              <path id="edge-researcher-writer" class="edge-line" d="M 330 120 C 365 120, 365 120, 400 120" marker-end="url(#arrowInk)" />
+              <path id="edge-writer-reviewer" class="edge-line" d="M 460 156 C 460 205, 420 232, 345 232" marker-end="url(#arrowInk)" />
+
+              <!-- 审校回流闭环边 -->
+              <path id="edge-reviewer-writer" class="edge-feedback" d="M 340 212 C 392 198, 412 178, 426 156" marker-end="url(#arrowInk)" />
+              <path id="edge-reviewer-researcher" class="edge-feedback" d="M 218 232 C 145 232, 130 200, 222 156" marker-end="url(#arrowInk)" />
+
+              <text x="150" y="218" class="edge-label" paint-order="stroke" stroke="#FFFDF9" stroke-width="5">缺口补检</text>
+              <text x="415" y="196" class="edge-label" paint-order="stroke" stroke="#FFFDF9" stroke-width="5">定向修订</text>
+
+              <!-- 脉冲粒子 -->
+              <circle id="pulseDot" r="5" cx="-20" cy="-20" fill="#B4432C" opacity="0" filter="url(#nodeGlow)" />
+
+              <!-- 节点：Planner -->
+              <g class="topo-node" data-node="planner" transform="translate(30, 86)">
+                <rect class="node-bg" width="110" height="68" rx="12" />
+                <text x="55" y="29" text-anchor="middle" class="node-title">规划</text>
+                <text x="55" y="48" text-anchor="middle" class="node-meta">Planner</text>
+                <circle class="node-lamp" cx="96" cy="14" r="4" />
+              </g>
+
+              <!-- 节点：Researcher -->
+              <g class="topo-node" data-node="researcher" transform="translate(212, 86)">
+                <rect class="node-bg" width="118" height="68" rx="12" />
+                <text x="59" y="29" text-anchor="middle" class="node-title">检索</text>
+                <text x="59" y="48" text-anchor="middle" class="node-meta">Researcher</text>
+                <circle class="node-lamp" cx="104" cy="14" r="4" />
+              </g>
+
+              <!-- 节点：Writer -->
+              <g class="topo-node" data-node="writer" transform="translate(402, 86)">
+                <rect class="node-bg" width="118" height="68" rx="12" />
+                <text x="59" y="29" text-anchor="middle" class="node-title">撰稿</text>
+                <text x="59" y="48" text-anchor="middle" class="node-meta">Writer</text>
+                <circle class="node-lamp" cx="104" cy="14" r="4" />
+              </g>
+
+              <!-- 节点：Reviewer -->
+              <g class="topo-node" data-node="reviewer" transform="translate(218, 198)">
+                <rect class="node-bg" width="126" height="68" rx="12" />
+                <text x="63" y="29" text-anchor="middle" class="node-title">审校</text>
+                <text x="63" y="48" text-anchor="middle" class="node-meta">Reviewer</text>
+                <circle class="node-lamp" cx="112" cy="14" r="4" />
+              </g>
+            </svg>
+
+            <div class="live-caption" id="liveCaption">
+              选择一个课题并点击「开始协作」，实时观察四智能体流转与引用核验。
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 协作结果区（默认克制折叠，运行后展开为证据-正文双栏阅读器） -->
+      <section id="resultStage" class="result-stage is-hidden" aria-label="研报与证据核验阅读器">
+        <div class="metrics-strip" id="metricsStrip"></div>
+
+        <div class="manuscript-layout">
+          <aside class="ledger-pane" aria-label="证据台账">
+            <div class="pane-head">
+              <h2>证据台账</h2>
+              <span id="evidenceCount" class="pane-meta">0 条</span>
+            </div>
+            <div id="evidenceList" class="evidence-list"></div>
+          </aside>
+
+          <article class="report-pane" aria-label="研报成稿">
+            <div class="pane-head">
+              <h2>研报手稿</h2>
+              <div class="pane-actions">
+                <button id="copyReportBtn" class="text-btn" type="button">复制 Markdown</button>
+                <button id="toggleTraceBtn" class="text-btn" type="button">展开运行明细</button>
+              </div>
+            </div>
+            <div id="reportBody" class="report-body"></div>
+          </article>
+        </div>
+
+        <!-- 渐进展开：工程师明细与审校轨迹（默认收起） -->
+        <div id="traceDrawer" class="trace-drawer is-hidden">
+          <div class="trace-columns">
+            <div>
+              <h3>子问题拆解</h3>
+              <div id="sqList" class="compact-list"></div>
+            </div>
+            <div>
+              <h3>审校轮次记录</h3>
+              <div id="reviewList" class="compact-list"></div>
+            </div>
+          </div>
+          <div class="trace-timeline-wrap">
+            <h3>状态机事件流</h3>
+            <ol id="traceTimeline" class="trace-timeline"></ol>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- 视图二：实验对比与科研图表 -->
+    <section id="view-experiments" class="view" aria-label="对比与消融实验结果">
+      <div class="exp-header">
+        <div>
+          <h1 class="exp-title">对照与消融实验总览</h1>
+          <p class="exp-sub">
+            同一批跨领域课题与确定性种子下，对比单智能体基线、开环流水线、消融规划器与完整闭环架构的实测表现。
+          </p>
+        </div>
+        <button id="refreshExpBtn" class="ghost-btn" type="button">刷新结果</button>
+      </div>
+
+      <div id="expEmpty" class="empty-note is-hidden">
+        尚未检测到实验结果文件。请在项目目录运行 <code>python experiments/run_eval.py</code> 与 <code>python experiments/plot_results.py</code> 后刷新。
+      </div>
+
+      <div id="expContent">
+        <div class="exp-table-wrap">
+          <table class="editorial-table" id="expSummaryTable">
+            <thead>
+              <tr>
+                <th>实验配置</th>
+                <th>综合质量分</th>
+                <th>证据锚定率</th>
+                <th>引用覆盖率</th>
+                <th>子问题召回</th>
+                <th>结构规范分</th>
+                <th>平均 Token</th>
+                <th>平均修订轮次</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <p class="exp-footnote" id="expFootnote"></p>
+
+        <div class="figure-grid" id="figureGrid">
+          <figure class="fig-card">
+            <img data-src="/results/fig2_ablation_comparison.png" alt="四配置多指标消融对比图" loading="lazy" />
+            <figcaption>图 2 · 四种架构配置在 5 项质量维度上的均值与标准差对比（误差棒为 ±1 SD）</figcaption>
+          </figure>
+          <figure class="fig-card">
+            <img data-src="/results/fig3_revision_dynamics.png" alt="修订轮次收敛曲线与成本质量帕累托图" loading="lazy" />
+            <figcaption>图 3 · 审校闭环轮次质量收敛趋势与 Token 成本—质量帕累托分布</figcaption>
+          </figure>
+          <figure class="fig-card fig-wide">
+            <img data-src="/results/fig4_topic_heatmap.png" alt="分课题与配置综合得分热力矩阵" loading="lazy" />
+            <figcaption>图 4 · 分研究课题与架构配置的综合质量得分热力矩阵（揭示不同任务的收益异质性）</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 抽屉：模型与参数设置 -->
+  <div id="settingsModal" class="drawer-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="drawer-panel">
+      <div class="drawer-head">
+        <h2 id="settingsTitle">运行与模型设置</h2>
+        <button class="icon-close" data-close="settingsModal" type="button" aria-label="关闭">×</button>
+      </div>
+      <form id="settingsForm" class="drawer-form">
+        <div class="field">
+          <label for="providerSelect">推理引擎</label>
+          <select id="providerSelect">
+            <option value="mock">本地离线仿真引擎（免 API Key，可复现）</option>
+            <option value="openai">OpenAI 兼容 API（DeepSeek / 通义 / OpenAI / Ollama）</option>
+          </select>
+        </div>
+        <div id="apiFields" class="api-fields is-hidden">
+          <div class="field">
+            <label for="apiBaseInput">接口地址（Base URL）</label>
+            <input id="apiBaseInput" type="url" placeholder="https://api.openai.com/v1" />
+          </div>
+          <div class="field">
+            <label for="modelInput">模型名称</label>
+            <input id="modelInput" type="text" placeholder="gpt-4o-mini" />
+          </div>
+          <div class="field">
+            <label for="apiKeyInput">API Key（仅驻留内存，不写入磁盘）</label>
+            <input id="apiKeyInput" type="password" placeholder="留空则保持当前已配置密钥" />
+            <small id="keyMaskHint" class="field-hint"></small>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="maxRevInput">最大修订轮次</label>
+            <input id="maxRevInput" type="number" min="0" max="3" step="1" />
+          </div>
+          <div class="field">
+            <label for="thresholdInput">审校通过阈值</label>
+            <input id="thresholdInput" type="number" min="0.5" max="0.98" step="0.02" />
+          </div>
+        </div>
+        <div class="drawer-foot">
+          <button type="button" class="ghost-btn" data-close="settingsModal">取消</button>
+          <button type="submit" class="primary-btn">保存设置</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 抽屉：导入自定义研究资料 -->
+  <div id="docsModal" class="drawer-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="docsTitle">
+    <div class="drawer-panel">
+      <div class="drawer-head">
+        <h2 id="docsTitle">导入自定义研究资料</h2>
+        <button class="icon-close" data-close="docsModal" type="button" aria-label="关闭">×</button>
+      </div>
+      <form id="docsForm" class="drawer-form">
+        <p class="drawer-tip">添加的资料将即时加入当前会话检索索引，协作时会自动分配引用锚点并参与审校核验。</p>
+        <div class="field">
+          <label for="docTitleInput">资料标题</label>
+          <input id="docTitleInput" type="text" placeholder="例如：团队内部 RAG 评测备忘录" required />
+        </div>
+        <div class="field">
+          <label for="docContentInput">正文摘要（至少 20 字）</label>
+          <textarea id="docContentInput" rows="6" placeholder="粘贴关键实验结论、技术规格或论文段落……" required></textarea>
+        </div>
+        <div class="drawer-foot">
+          <button type="button" class="ghost-btn" data-close="docsModal">取消</button>
+          <button type="submit" class="primary-btn">加入检索库</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 轻量全局提示 -->
+  <div id="toast" class="toast is-hidden" role="status" aria-live="polite"></div>
+
+  <script src="/app.js" type="module"></script>
+</body>
+</html>

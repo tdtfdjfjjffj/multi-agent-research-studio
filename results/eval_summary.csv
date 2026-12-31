@@ -1,0 +1,5 @@
+﻿mode,label,n,overall_mean,overall_std,groundedness_mean,groundedness_std,coverage_mean,coverage_std,recall_mean,recall_std,structure_mean,structure_std,tokens_mean,tokens_std,latency_mean_ms,revisions_mean,pass_rate
+single,B0 · 单智能体基线,15,0.7322,0.0708,0.8195,0.1038,1.0,0.0,0.4433,0.1771,0.7667,0.0845,499.6,23.34,972.35,0.0,0.0
+no_planner,B2 · 无规划器（消融）,15,0.971,0.0294,1.0,0.0,1.0,0.0,0.9033,0.0978,1.0,0.0,5031.47,1120.5,3648.91,1.6,0.8
+no_reviewer,B1 · 无审校回流（消融）,15,0.8112,0.0881,0.862,0.0999,0.9056,0.1404,0.6011,0.1479,0.9555,0.0763,1407.0,119.98,1557.6,0.0,0.0
+full,Ours · 完整四智能体闭环,15,0.96,0.0293,1.0,0.0,1.0,0.0,0.8667,0.0976,1.0,0.0,4399.93,247.05,3301.51,1.0,1.0

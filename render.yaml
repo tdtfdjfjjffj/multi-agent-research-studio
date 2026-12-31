@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: yansi-multi-agent-studio
+    runtime: python
+    plan: free
+    buildCommand: ""
+    startCommand: python -m src.server
+    healthCheckPath: /api/health
+    envVars:
+      - key: MARS_HOST
+        value: 0.0.0.0
+      - key: MARS_PROVIDER
+        value: mock

@@ -1,0 +1,169 @@
+{
+  "generated_at": "2026-12-31T18:41:31",
+  "provider": "mock",
+  "model": "mars-sim-engine-v1",
+  "quality_threshold": 0.92,
+  "max_revisions": 2,
+  "num_topics": 5,
+  "num_seeds": 3,
+  "seeds": [
+    17,
+    42,
+    101
+  ],
+  "total_runs": 60,
+  "summary": [
+    {
+      "mode": "single",
+      "label": "B0 · 单智能体基线",
+      "n": 15,
+      "overall_mean": 0.7322,
+      "overall_std": 0.0708,
+      "groundedness_mean": 0.8195,
+      "groundedness_std": 0.1038,
+      "coverage_mean": 1.0,
+      "coverage_std": 0.0,
+      "recall_mean": 0.4433,
+      "recall_std": 0.1771,
+      "structure_mean": 0.7667,
+      "structure_std": 0.0845,
+      "tokens_mean": 499.6,
+      "tokens_std": 23.34,
+      "latency_mean_ms": 972.35,
+      "revisions_mean": 0.0,
+      "pass_rate": 0.0
+    },
+    {
+      "mode": "no_planner",
+      "label": "B2 · 无规划器（消融）",
+      "n": 15,
+      "overall_mean": 0.971,
+      "overall_std": 0.0294,
+      "groundedness_mean": 1.0,
+      "groundedness_std": 0.0,
+      "coverage_mean": 1.0,
+      "coverage_std": 0.0,
+      "recall_mean": 0.9033,
+      "recall_std": 0.0978,
+      "structure_mean": 1.0,
+      "structure_std": 0.0,
+      "tokens_mean": 5031.47,
+      "tokens_std": 1120.5,
+      "latency_mean_ms": 3648.91,
+      "revisions_mean": 1.6,
+      "pass_rate": 0.8
+    },
+    {
+      "mode": "no_reviewer",
+      "label": "B1 · 无审校回流（消融）",
+      "n": 15,
+      "overall_mean": 0.8112,
+      "overall_std": 0.0881,
+      "groundedness_mean": 0.862,
+      "groundedness_std": 0.0999,
+      "coverage_mean": 0.9056,
+      "coverage_std": 0.1404,
+      "recall_mean": 0.6011,
+      "recall_std": 0.1479,
+      "structure_mean": 0.9555,
+      "structure_std": 0.0763,
+      "tokens_mean": 1407.0,
+      "tokens_std": 119.98,
+      "latency_mean_ms": 1557.6,
+      "revisions_mean": 0.0,
+      "pass_rate": 0.0
+    },
+    {
+      "mode": "full",
+      "label": "Ours · 完整四智能体闭环",
+      "n": 15,
+      "overall_mean": 0.96,
+      "overall_std": 0.0293,
+      "groundedness_mean": 1.0,
+      "groundedness_std": 0.0,
+      "coverage_mean": 1.0,
+      "coverage_std": 0.0,
+      "recall_mean": 0.8667,
+      "recall_std": 0.0976,
+      "structure_mean": 1.0,
+      "structure_std": 0.0,
+      "tokens_mean": 4399.93,
+      "tokens_std": 247.05,
+      "latency_mean_ms": 3301.51,
+      "revisions_mean": 1.0,
+      "pass_rate": 1.0
+    }
+  ],
+  "round_trajectory": [
+    {
+      "round": 0,
+      "mean": 0.8112,
+      "std": 0.0881,
+      "n": 15
+    },
+    {
+      "round": 1,
+      "mean": 0.96,
+      "std": 0.0293,
+      "n": 15
+    },
+    {
+      "round": 2,
+      "mean": 0.96,
+      "std": 0.0293,
+      "n": 15
+    }
+  ],
+  "topic_matrix": [
+    {
+      "topic_id": "agent-collab",
+      "topic_short": "多智能体编排",
+      "scores": {
+        "single": 0.6453,
+        "no_planner": 0.94,
+        "no_reviewer": 0.777,
+        "full": 0.94
+      }
+    },
+    {
+      "topic_id": "rag-grounding",
+      "topic_short": "RAG 引用溯源",
+      "scores": {
+        "single": 0.6627,
+        "no_planner": 0.98,
+        "no_reviewer": 0.707,
+        "full": 0.92
+      }
+    },
+    {
+      "topic_id": "llm-eval",
+      "topic_short": "智能体评测",
+      "scores": {
+        "single": 0.7421,
+        "no_planner": 1.0,
+        "no_reviewer": 0.8605,
+        "full": 0.98
+      }
+    },
+    {
+      "topic_id": "edge-inference",
+      "topic_short": "端侧推理部署",
+      "scores": {
+        "single": 0.7954,
+        "no_planner": 1.0,
+        "no_reviewer": 0.874,
+        "full": 1.0
+      }
+    },
+    {
+      "topic_id": "ai-safety",
+      "topic_short": "智能体安全",
+      "scores": {
+        "single": 0.8154,
+        "no_planner": 0.935,
+        "no_reviewer": 0.8373,
+        "full": 0.96
+      }
+    }
+  ]
+}
